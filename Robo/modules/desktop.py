@@ -48,7 +48,6 @@ def carregar_pagamentos_aprovados(caminho_csv: Path) -> list[dict[str, str]]:
 
 
 def ativar_janela_erp() -> bool:
-    """Procura a janela do ERP pelo titulo e traz ela para frente."""
     janelas = pyautogui.getWindowsWithTitle(TITULO_JANELA_ERP)
     if not janelas:
         logger.error(
@@ -71,7 +70,6 @@ def ativar_janela_erp() -> bool:
 
 
 def tirar_evidencia(pasta_evidencias: Path, nome_arquivo: str) -> Path:
-    """Salva uma captura de tela na pasta de evidencias."""
     pasta_evidencias.mkdir(parents=True, exist_ok=True)
     caminho = pasta_evidencias / nome_arquivo
     pyautogui.screenshot(str(caminho))
@@ -80,20 +78,17 @@ def tirar_evidencia(pasta_evidencias: Path, nome_arquivo: str) -> Path:
 
 
 def preencher_campo(texto: str) -> None:
-    """Seleciona o campo atual e cola o texto usando Ctrl+V (evita erro de barra no teclado ABNT2)."""
     pyperclip.copy(texto)
     pyautogui.hotkey("ctrl", "a")
     pyautogui.hotkey("ctrl", "v")
 
 
 def lancar_pagamento(pagamento: dict[str, str]) -> bool:
-    """Digita um pagamento no formulario do ERP seguindo a ordem do TAB e pressiona ENTER."""
     id_pagamento = pagamento["id_pagamento"]
     cnpj = pagamento["cnpj"]
     valor_erp = formatar_valor_erp(pagamento["valor"])
     vencimento = pagamento["vencimento"]
 
-    # Ordem do TAB no ERP: ID do pagamento -> CNPJ -> Valor -> Vencimento -> [Salvar]
     preencher_campo(id_pagamento)
     pyautogui.press("tab")
 
@@ -106,7 +101,7 @@ def lancar_pagamento(pagamento: dict[str, str]) -> bool:
     preencher_campo(vencimento)
     pyautogui.press("enter")
 
-    # Pequena espera para conferir se apareceu janela de erro (ex.: pagamento ja lancado)
+    # Vê se deu erro
     time.sleep(0.3)
     erros = pyautogui.getWindowsWithTitle(TITULO_JANELA_ERRO)
     if erros:
@@ -116,7 +111,7 @@ def lancar_pagamento(pagamento: dict[str, str]) -> bool:
         )
         pyautogui.press("enter")
         time.sleep(0.2)
-        # Quando da erro de duplicado, o foco fica em Vencimento: 2 TABs voltam para ID
+        # Dois tabs para voltar para ID
         pyautogui.press("tab")
         pyautogui.press("tab")
         return False
@@ -132,7 +127,6 @@ def lancar_pagamento(pagamento: dict[str, str]) -> bool:
 
 
 def executar_desktop() -> None:
-    """Orquestra o lancamento no ERP desktop de todos os pagamentos APROVADO."""
     pyautogui.FAILSAFE = True
     pyautogui.PAUSE = 0.25
 
@@ -168,7 +162,7 @@ def executar_desktop() -> None:
                 exc,
             )
 
-    # Captura de tela depois do ultimo lancamento
+    # Captura de tela depois
     tirar_evidencia(pasta_evidencias, "02_depois_lancamentos.png")
 
     mensagem = f"Total de registros lancados no ERP desktop: {lancados}/{len(pagamentos)}"

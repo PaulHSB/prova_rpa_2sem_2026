@@ -13,7 +13,6 @@ _EMAIL_REGEX = re.compile(r"([a-zA-Z0-9._%+-]+)@([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})")
 
 
 def mascarar_email(email: str) -> str:
-    """Mascara um endereco de e-mail para conformidade com a LGPD (ex.: j***@dominio.com)."""
     texto = email.strip()
     if "@" not in texto:
         return texto
@@ -26,27 +25,18 @@ def mascarar_emails_no_texto(texto: str) -> str:
     return _EMAIL_REGEX.sub(lambda m: mascarar_email(m.group(0)), texto)
 
 
-class _FiltroLGPD(logging.Filter):
-
-    def filter(self, record: logging.LogRecord) -> bool:
-        if isinstance(record.msg, str):
-            record.msg = mascarar_emails_no_texto(record.msg)
-        if record.args:
-            if isinstance(record.args, tuple):
-                record.args = tuple(
-                    mascarar_emails_no_texto(arg) if isinstance(arg, str) else arg
-                    for arg in record.args
-                )
-            elif isinstance(record.args, dict):
-                record.args = {
-                    k: mascarar_emails_no_texto(v) if isinstance(v, str) else v
-                    for k, v in record.args.items()
-                }
-        return True
+def _filtro_lgpd(record: logging.LogRecord) -> bool:
+    if isinstance(record.msg, str):
+        record.msg = mascarar_emails_no_texto(record.msg)
+    if isinstance(record.args, tuple):
+        record.args = tuple(
+            mascarar_emails_no_texto(arg) if isinstance(arg, str) else arg
+            for arg in record.args
+        )
+    return True
 
 
 def obter_logger(nome: str = "robo") -> logging.Logger:
-    """Configura e retorna um logger com RotatingFileHandler (1MB, 3 backups) e console."""
     logger = logging.getLogger(nome)
     if logger.handlers:
         return logger
@@ -58,7 +48,6 @@ def obter_logger(nome: str = "robo") -> logging.Logger:
     log_path = settings.LOGS_DIR / "robo.log"
 
     formatter = logging.Formatter(fmt=LOG_FORMAT, datefmt=DATE_FORMAT)
-    filtro_lgpd = _FiltroLGPD()
 
     file_handler = RotatingFileHandler(
         filename=log_path,
@@ -68,12 +57,12 @@ def obter_logger(nome: str = "robo") -> logging.Logger:
     )
     file_handler.setLevel(logging.INFO)
     file_handler.setFormatter(formatter)
-    file_handler.addFilter(filtro_lgpd)
+    file_handler.addFilter(_filtro_lgpd)
 
     console_handler = logging.StreamHandler()
     console_handler.setLevel(logging.INFO)
     console_handler.setFormatter(formatter)
-    console_handler.addFilter(filtro_lgpd)
+    console_handler.addFilter(_filtro_lgpd)
 
     logger.addHandler(file_handler)
     logger.addHandler(console_handler)

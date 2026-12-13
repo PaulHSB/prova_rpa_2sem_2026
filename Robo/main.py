@@ -4,6 +4,7 @@ from typing import Callable
 from modules.config import exibir_configuracoes
 from modules.desktop import executar_desktop
 from modules.lote import executar_lotes
+from modules.portal import executar_portal
 
 
 def _nao_implementado(nome: str) -> Callable[[], None]:
@@ -19,7 +20,7 @@ COMANDOS: dict[str, tuple[str, Callable[[], None]]] = {
     "catalogo": ("Raspar catalogo de precos", _nao_implementado("catalogo")),
     "faturas": ("Ler faturas PDF e gerar relatorio Excel", _nao_implementado("faturas")),
     "erp": ("Lancar faturas na API do ERP", _nao_implementado("erp")),
-    "portal": ("Extrair pendencias e aprovar faturas no portal", _nao_implementado("portal")),
+    "portal": ("Extrair pendencias e aprovar faturas no portal", executar_portal),
     "email": ("Enviar resumo da execucao por e-mail", _nao_implementado("email")),
     "tudo": ("Executar fluxo completo", _nao_implementado("tudo")),
 }

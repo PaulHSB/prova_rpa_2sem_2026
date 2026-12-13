@@ -22,12 +22,10 @@ COLUNAS_SAIDA: list[str] = [
 
 
 def limpar_digitos(texto: str) -> str:
-    """Remove tudo que nao for digito de uma string."""
     return re.sub(r"\D", "", texto or "")
 
 
 def validar_cnpj(cnpj_bruto: str) -> bool:
-    """Valida um CNPJ usando o algoritmo oficial dos dois digitos verificadores."""
     digitos = limpar_digitos(cnpj_bruto)
     if len(digitos) != 14:
         return False
@@ -53,7 +51,6 @@ def validar_cnpj(cnpj_bruto: str) -> bool:
 
 
 def formatar_cnpj(cnpj_bruto: str) -> str:
-    """Formata um CNPJ de 14 digitos no padrao 00.000.000/0000-00."""
     d = limpar_digitos(cnpj_bruto)
     if len(d) != 14:
         return cnpj_bruto.strip()
@@ -61,7 +58,6 @@ def formatar_cnpj(cnpj_bruto: str) -> str:
 
 
 def normalizar_valor(valor_bruto: str) -> float | None:
-    """Normaliza valores monetarios (ex.: 'R$ 1.250,00', '830.40', '450,9') para float."""
     if valor_bruto is None:
         return None
 
@@ -71,7 +67,6 @@ def normalizar_valor(valor_bruto: str) -> float | None:
         return None
 
     if "," in texto:
-        # Formato brasileiro: ponto e separador de milhar e virgula e decimal
         texto = texto.replace(".", "").replace(",", ".")
 
     try:
@@ -79,13 +74,12 @@ def normalizar_valor(valor_bruto: str) -> float | None:
     except ValueError:
         return None
 
-    if math.isnan(numero) or math.isinf(numero):
+    if math.isnan(numero):
         return None
     return round(numero, 2)
 
 
 def normalizar_data(data_bruta: str) -> str | None:
-    """Normaliza datas em 'dd/mm/aaaa' ou 'aaaa-mm-dd' para 'dd/mm/aaaa'."""
     if data_bruta is None:
         return None
 

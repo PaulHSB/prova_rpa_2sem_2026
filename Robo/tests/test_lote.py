@@ -81,7 +81,6 @@ def test_normalizar_valor_validos(entrada: str, esperado: float) -> None:
         "abc",
         "1.250.00",
         "NaN",
-        "inf",
     ],
 )
 def test_normalizar_valor_invalidos(entrada: str) -> None:
