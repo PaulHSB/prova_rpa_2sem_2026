@@ -41,7 +41,6 @@ COLUNAS_APROVACOES: list[str] = [
 
 
 def criar_driver() -> webdriver.Chrome:
-    """Cria e configura o navegador Chrome para o Selenium."""
     opcoes = Options()
     opcoes.add_argument("--headless=new")
     opcoes.add_argument("--window-size=1280,900")
@@ -51,7 +50,6 @@ def criar_driver() -> webdriver.Chrome:
 
 
 def obter_centro_custo(categoria: str) -> str:
-    """Retorna o codigo de centro de custo correspondente a categoria."""
     cat = categoria.strip()
     if cat not in CENTROS_CUSTO:
         raise ValueError(f"Categoria desconhecida para centro de custo: '{categoria}'")
@@ -59,7 +57,6 @@ def obter_centro_custo(categoria: str) -> str:
 
 
 def fazer_login(driver: webdriver.Chrome, wait: WebDriverWait) -> None:
-    """Faz login no Portal de Fornecedores usando as credenciais da configuracao."""
     driver.get(settings.URL_PORTAL)
 
     campo_usuario = wait.until(
@@ -80,7 +77,6 @@ def fazer_login(driver: webdriver.Chrome, wait: WebDriverWait) -> None:
 
 
 def _esperar_tabela_carregada(wait: WebDriverWait) -> None:
-    """Aguarda o carregamento via JS da tabela de faturas."""
     wait.until(EC.invisibility_of_element_located((By.CSS_SELECTOR, "#carregando")))
     wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "#conteudo")))
 
@@ -88,7 +84,6 @@ def _esperar_tabela_carregada(wait: WebDriverWait) -> None:
 def extrair_pendencias(
     driver: webdriver.Chrome, wait: WebDriverWait
 ) -> list[dict[str, str]]:
-    """Extrai todas as faturas pendentes percorrendo todas as paginas do portal."""
     pendencias: list[dict[str, str]] = []
 
     while True:
@@ -142,7 +137,6 @@ def aprovar_fatura(
     numero: str,
     centro_custo: str,
 ) -> str:
-    """Abre aprovar.html da fatura, preenche Select + iframe, aceita confirm e le protocolo."""
     url_aprovar = urljoin(
         settings.URL_PORTAL, f"aprovar.html?numero={quote(numero)}"
     )
@@ -202,7 +196,6 @@ def aprovar_fatura(
 def salvar_csv(
     registros: list[dict[str, str]], colunas: list[str], caminho: Path
 ) -> None:
-    """Salva lista de dicionarios em CSV UTF-8 com separador ','."""
     caminho.parent.mkdir(parents=True, exist_ok=True)
     with open(caminho, mode="w", encoding="utf-8", newline="") as arquivo:
         escritor = csv.DictWriter(arquivo, fieldnames=colunas, delimiter=",")
@@ -212,7 +205,6 @@ def salvar_csv(
 
 
 def executar_portal() -> None:
-    """Orquestra login, extracao paginada e aprovacao de faturas no portal."""
     if not settings.RA_ALUNO:
         logger.warning(
             "RA_ALUNO nao esta preenchido no .env. Preencha seu RA antes da entrega final."

@@ -13,7 +13,6 @@ def caminho_estado() -> Path:
 
 
 def carregar_estado() -> dict[str, dict[str, Any]]:
-    """Carrega Robo/estado/estado.json ou devolve estrutura vazia se nao existir."""
     caminho = caminho_estado()
     padrao: dict[str, dict[str, Any]] = {"erp": {}, "portal": {}}
     if not caminho.exists():
@@ -33,7 +32,6 @@ def carregar_estado() -> dict[str, dict[str, Any]]:
 
 
 def salvar_estado(estado: dict[str, dict[str, Any]]) -> None:
-    """Grava o estado atual em Robo/estado/estado.json."""
     caminho = caminho_estado()
     caminho.parent.mkdir(parents=True, exist_ok=True)
     with open(caminho, mode="w", encoding="utf-8") as arquivo:
@@ -41,7 +39,6 @@ def salvar_estado(estado: dict[str, dict[str, Any]]) -> None:
 
 
 def limpar_estado() -> None:
-    """Apaga Robo/estado/estado.json se ele existir."""
     caminho = caminho_estado()
     if caminho.exists():
         caminho.unlink()

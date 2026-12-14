@@ -97,7 +97,6 @@ def normalizar_data(data_bruta: str) -> str | None:
 
 
 def carregar_categorias_fornecedores(caminho_excel: Path) -> dict[str, str]:
-    """Le dados/fornecedores.xlsx e retorna um mapa {cnpj_14_digitos: categoria}."""
     categorias: dict[str, str] = {}
     workbook = None
     try:
@@ -146,7 +145,6 @@ def carregar_categorias_fornecedores(caminho_excel: Path) -> dict[str, str]:
 
 
 def ler_arquivo_lote(caminho_csv: Path) -> list[dict[str, str]]:
-    """Le um CSV de lote (separador ';') com tratamento de erro e log no finally."""
     linhas: list[dict[str, str]] = []
     try:
         with open(caminho_csv, mode="r", encoding="utf-8-sig", newline="") as arquivo:
@@ -175,7 +173,6 @@ def processar_linhas_lote(
     limite_alcada: float,
     limite_marketing: float,
 ) -> list[dict[str, str]]:
-    """Aplica as regras de negocio linha a linha para um lote de pagamentos."""
     resultados: list[dict[str, str]] = []
     indice_interrupcao: int | None = None
 
@@ -323,7 +320,6 @@ def processar_linhas_lote(
 def salvar_resultado_lote(
     registros: list[dict[str, str]], caminho_saida: Path
 ) -> None:
-    """Grava robo/saida/lote_resultado.csv em UTF-8 com separador ','."""
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)
     with open(caminho_saida, mode="w", encoding="utf-8", newline="") as arquivo:
         escritor = csv.DictWriter(
@@ -345,7 +341,6 @@ def executar_lotes(
     limite_alcada: float | None = None,
     limite_marketing: float | None = None,
 ) -> list[dict[str, str]]:
-    """Orquestra a leitura dos lotes, aplicacao das regras e gravacao do CSV de saida."""
     dir_lotes = pasta_lotes or (settings.DADOS_DIR / "lotes")
     arq_fornecedores = caminho_fornecedores or (
         settings.DADOS_DIR / "fornecedores.xlsx"

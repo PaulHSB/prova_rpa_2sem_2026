@@ -1,32 +1,40 @@
 import sys
 from typing import Callable
 
+from modules.catalogo import executar_catalogo
 from modules.config import exibir_configuracoes
 from modules.desktop import executar_desktop
+from modules.email_resumo import executar_email
+from modules.erp import executar_erp
+from modules.estado import limpar_estado
+from modules.faturas import executar_faturas
 from modules.lote import executar_lotes
 from modules.portal import executar_portal
 
 
-def _nao_implementado(nome: str) -> Callable[[], None]:
-    def _executar() -> None:
-        print(f"Comando '{nome}' ainda nao foi implementado.")
-    return _executar
+def executar_tudo() -> None:
+    executar_lotes()
+    executar_catalogo()
+    executar_faturas()
+    executar_erp()
+    executar_portal()
+    executar_email()
 
 
-COMANDOS: dict[str, tuple[str, Callable[[], None]]] = {
+COMANDOS: dict[str, tuple[str, Callable[[], object]]] = {
     "config": ("Mostrar configuracoes carregadas", exibir_configuracoes),
     "lote": ("Processar lotes de pagamento", executar_lotes),
     "desktop": ("Lancar pagamentos aprovados no ERP desktop", executar_desktop),
-    "catalogo": ("Raspar catalogo de precos", _nao_implementado("catalogo")),
-    "faturas": ("Ler faturas PDF e gerar relatorio Excel", _nao_implementado("faturas")),
-    "erp": ("Lancar faturas na API do ERP", _nao_implementado("erp")),
+    "catalogo": ("Raspar catalogo de precos", executar_catalogo),
+    "faturas": ("Ler faturas PDF e gerar relatorio Excel", executar_faturas),
+    "erp": ("Lancar faturas na API do ERP", executar_erp),
     "portal": ("Extrair pendencias e aprovar faturas no portal", executar_portal),
-    "email": ("Enviar resumo da execucao por e-mail", _nao_implementado("email")),
-    "tudo": ("Executar fluxo completo", _nao_implementado("tudo")),
+    "email": ("Enviar resumo da execucao por e-mail", executar_email),
+    "tudo": ("Executar fluxo completo", executar_tudo),
 }
 
 
-def executar_comando(comando: str) -> int:
+def executar_comando(comando: str, extras: list[str] | None = None) -> int:
     entrada = COMANDOS.get(comando.lower())
     if entrada is None:
         print(f"Erro: comando '{comando}' desconhecido.")
@@ -35,6 +43,8 @@ def executar_comando(comando: str) -> int:
 
     _, funcao = entrada
     try:
+        if extras and "--limpar-estado" in extras:
+            limpar_estado()
         funcao()
         return 0
     except Exception as exc:
@@ -75,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     if not args:
         return menu_interativo()
-    return executar_comando(args[0])
+    return executar_comando(args[0], args[1:])
 
 
 if __name__ == "__main__":
